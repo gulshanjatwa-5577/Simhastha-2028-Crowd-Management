@@ -1,0 +1,20 @@
+{
+  "name": "Ujjain Simhastha 2028 — Crowd Safety & Offline Guide",
+  "short_name": "Simhastha 2028",
+  "description": "Mobile-first offline-capable pilgrim crowd safety, ghat alerts, Shipra river safety, SOS, and sanitation guide for Ujjain Simhastha 2028.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "theme_color": "#0A2540",
+  "background_color": "#FFF9F2",
+  "lang": "en",
+  "icons": [
+    {
+      "src": "/assets/Simhastha%20logo.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

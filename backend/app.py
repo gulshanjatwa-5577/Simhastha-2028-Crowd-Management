@@ -8,13 +8,16 @@ Run locally from the repository root with::
 import logging
 import os
 
-from flask import Flask, jsonify
+from flask import Flask, jsonify, make_response, send_from_directory
 from flask_cors import CORS
 
-from backend.config import Config
+from backend.config import BASE_DIR, Config
 from backend.models import db
 from backend.routes import register_blueprints
 from backend.seed import seed_database
+
+FRONTEND_DIR = BASE_DIR / "frontend"
+ASSETS_DIR = BASE_DIR / "assets"
 
 
 def _register_error_handlers(app: Flask) -> None:
@@ -85,6 +88,66 @@ def create_app(config_object=Config) -> Flask:
                 "service": "Ujjain Simhastha 2028 Crowd Management API",
             }
         ), 200
+
+    # --- Same-origin PWA & static asset serving ---
+
+    @app.get("/")
+    def serve_pilgrim_app():
+        """Serve the Pilgrim mobile-first offline PWA entry page."""
+        return send_from_directory(FRONTEND_DIR, "index.html")
+
+    @app.get("/admin")
+    @app.get("/admin.html")
+    def serve_admin_portal():
+        """Serve the Admin Control Portal page (placeholder in Step 3A)."""
+        return send_from_directory(FRONTEND_DIR, "admin.html")
+
+    @app.get("/manifest.json")
+    def serve_manifest():
+        """Serve the Web App Manifest with the standard MIME type."""
+        response = make_response(
+            send_from_directory(
+                FRONTEND_DIR,
+                "manifest.json",
+                mimetype="application/manifest+json",
+            )
+        )
+        response.headers["Cache-Control"] = "no-cache"
+        return response
+
+    @app.get("/sw.js")
+    def serve_service_worker():
+        """Serve the Service Worker at root scope without aggressive caching."""
+        response = make_response(
+            send_from_directory(
+                FRONTEND_DIR,
+                "sw.js",
+                mimetype="application/javascript",
+            )
+        )
+        response.headers["Service-Worker-Allowed"] = "/"
+        response.headers["Cache-Control"] = "no-cache"
+        return response
+
+    @app.get("/assets/<path:filename>")
+    def serve_assets(filename: str):
+        """Serve shared branding assets from the repository assets/ folder."""
+        return send_from_directory(ASSETS_DIR, filename)
+
+    @app.get("/css/<path:filename>")
+    def serve_css(filename: str):
+        """Serve frontend stylesheets."""
+        return send_from_directory(FRONTEND_DIR / "css", filename)
+
+    @app.get("/js/<path:filename>")
+    def serve_js(filename: str):
+        """Serve frontend JavaScript modules."""
+        return send_from_directory(FRONTEND_DIR / "js", filename)
+
+    @app.get("/vendor/<path:filename>")
+    def serve_vendor(filename: str):
+        """Serve bundled offline-ready third-party libraries (e.g., Leaflet)."""
+        return send_from_directory(FRONTEND_DIR / "vendor", filename)
 
     with app.app_context():
         db.create_all()
