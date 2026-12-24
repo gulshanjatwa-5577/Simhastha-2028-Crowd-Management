@@ -11,7 +11,7 @@
  *    so previously viewed map areas remain available offline.
  */
 
-const SHELL_CACHE = "simhastha-2028-shell-v2";
+const SHELL_CACHE = "simhastha-2028-shell-v3";
 const API_CACHE = "simhastha-2028-api-v1";
 const TILE_CACHE = "simhastha-2028-tiles-v1";
 const MAX_CACHED_TILES = 160;
@@ -21,10 +21,12 @@ const APP_SHELL_ASSETS = [
   "/admin",
   "/manifest.json",
   "/css/style.css",
+  "/css/admin.css",
   "/js/db.js",
   "/js/i18n.js",
   "/js/map.js",
   "/js/app.js",
+  "/js/admin.js",
   "/vendor/leaflet/leaflet.css",
   "/vendor/leaflet/leaflet.js",
   "/vendor/leaflet/images/marker-icon.png",
@@ -65,7 +67,10 @@ self.addEventListener("activate", (event) => {
 
 self.addEventListener("fetch", (event) => {
   const { request } = event;
-  if (request.method !== "GET") {
+
+  // Never intercept or cache mutations (POST/PATCH/PUT/DELETE) or any request
+  // bearing an Authorization header (authenticated admin reads/writes).
+  if (request.method !== "GET" || request.headers.has("Authorization")) {
     return;
   }
 
@@ -82,7 +87,15 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // 2. API GET calls: Network-First, falling back to last cached response.
+  // Never cache authentication or admin-scoped API endpoints.
+  if (
+    url.pathname.startsWith("/api/auth/") ||
+    url.pathname.startsWith("/api/admin/")
+  ) {
+    return;
+  }
+
+  // 2. Public API GET calls: Network-First, falling back to last cached response.
   if (url.pathname.startsWith("/api/")) {
     event.respondWith(handleApiRequest(request));
     return;
