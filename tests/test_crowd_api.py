@@ -164,6 +164,22 @@ def test_static_and_pwa_smoke_routes(client):
     assert sw.status_code == 200
     assert sw.headers.get("Service-Worker-Allowed") == "/"
     assert "no-cache" in sw.headers.get("Cache-Control", "")
+    sw_text = sw.get_data(as_text=True)
+    assert "simhastha-2028-shell-v4" in sw_text
+    assert "simhastha-2028-api-v2" in sw_text
+    assert 'url.pathname === "/api/health"' in sw_text
+    assert 'cache: "no-store"' in sw_text
+    assert 'X-From-SW-Cache' in sw_text
+
+    # All 4 modular Indian language locale packs must be served & precached.
+    for locale_path in (
+        "/js/locales/indo-aryan-1.js",
+        "/js/locales/dravidian.js",
+        "/js/locales/indo-aryan-2.js",
+        "/js/locales/rtl-and-other.js",
+    ):
+        assert locale_path in sw_text
+        assert client.get(locale_path).status_code == 200
 
     manifest = client.get("/manifest.json")
     assert manifest.status_code == 200
