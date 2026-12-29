@@ -91,7 +91,7 @@
     }, null);
   }
 
-  function updateConnectionUI(isOnline, isCachedFallback) {
+  function updateConnectionUI(isBackendLive) {
     const badge = document.getElementById("connection-badge");
     const text = document.getElementById("connection-text");
     const offlineBanner = document.getElementById("offline-banner");
@@ -99,15 +99,40 @@
     const lfBtn = document.getElementById("lf-submit-btn");
     const lastSyncedEl = document.getElementById("last-synced-text");
 
-    const effectiveOnline = isOnline && !isCachedFallback;
-    badge.className = `connection-badge ${effectiveOnline ? "online" : "offline"}`;
-    text.textContent = effectiveOnline ? t("online") : t("offline");
-    offlineBanner.classList.toggle("hidden", effectiveOnline);
-    lfWarning.classList.toggle("hidden", effectiveOnline);
+    badge.className = `connection-badge ${isBackendLive ? "online" : "offline"}`;
+    text.textContent = isBackendLive ? t("online") : t("offline");
+    offlineBanner.classList.toggle("hidden", isBackendLive);
+    lfWarning.classList.toggle("hidden", isBackendLive);
     if (lfBtn) {
-      lfBtn.disabled = !effectiveOnline;
+      lfBtn.disabled = !isBackendLive;
     }
     lastSyncedEl.textContent = formatSyncTime(state.lastSynced);
+  }
+
+  /**
+   * Probe /api/health (strictly network-only in sw.js) so connectivity reflects
+   * real backend reachability rather than flaky navigator.onLine state.
+   */
+  async function probeBackendHealth() {
+    const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+    const timeoutId = controller
+      ? window.setTimeout(() => controller.abort(), 4500)
+      : null;
+
+    try {
+      const response = await fetch("/api/health", {
+        method: "GET",
+        cache: "no-store",
+        signal: controller ? controller.signal : undefined,
+      });
+      return response.ok && response.headers.get("X-From-SW-Cache") !== "1";
+    } catch (_err) {
+      return false;
+    } finally {
+      if (timeoutId) {
+        window.clearTimeout(timeoutId);
+      }
+    }
   }
 
   async function fetchJsonWithCache(url, cacheKey) {
@@ -157,7 +182,8 @@
   }
 
   async function syncAllData() {
-    const results = await Promise.all([
+    const healthPromise = probeBackendHealth();
+    const resultsPromise = Promise.all([
       fetchJsonWithCache("/api/zones", "zones"),
       fetchJsonWithCache("/api/sanitation", "sanitation"),
       fetchJsonWithCache("/api/parking", "parking"),
@@ -165,9 +191,8 @@
       fetchJsonWithCache("/api/lost-found", "lost_found"),
     ]);
 
+    const [healthOk, results] = await Promise.all([healthPromise, resultsPromise]);
     const [zRes, sRes, pRes, rRes, lfRes] = results;
-    const anyFromCache = results.some((res) => res.fromCache);
-    const anyLive = results.some((res) => !res.fromCache);
 
     if (zRes.data) {
       state.zones = zRes.data.zones || [];
@@ -178,15 +203,60 @@
     if (rRes.data) state.riverAlerts = rRes.data.river_alerts || [];
     if (lfRes.data) state.lostFound = lfRes.data.reports || [];
 
-    if (anyLive && !anyFromCache) {
+    // Consider app Online (Live) whenever the health probe succeeds OR live
+    // /api/zones data returned straight from the Flask backend (not SW cache).
+    // This prevents a single transient secondary error or stale navigator.onLine
+    // from locking the entire app into Offline Mode.
+    const isLive = healthOk || (!zRes.fromCache && zRes.data !== null);
+    if (isLive) {
       const nowIso = new Date().toISOString();
       state.lastSynced = nowIso;
       await window.SimhasthaDB.saveLastSynced(nowIso);
     }
 
-    state.usingCachedData = anyFromCache || !navigator.onLine;
-    updateConnectionUI(navigator.onLine, state.usingCachedData);
+    state.usingCachedData = !isLive;
+    updateConnectionUI(isLive);
     renderAll();
+  }
+
+  function translateCategory(cat) {
+    if (cat === "Ghat") return t("categoryGhat");
+    if (cat === "Temple") return t("categoryTemple");
+    return cat;
+  }
+
+  function translateSanitationType(type) {
+    if (type === "Toilet") return t("typeToilet");
+    if (type === "Water") return t("typeWater");
+    if (type === "Medical") return t("typeMedical");
+    return type;
+  }
+
+  function translateSanitationStatus(status) {
+    if (status === "Functional") return t("sanFunctional");
+    if (status === "Needs Cleaning") return t("sanNeedsCleaning");
+    if (status === "Empty") return t("sanEmpty");
+    return status;
+  }
+
+  function translateParkingStatus(status) {
+    if (status === "Available") return t("parkAvailable");
+    if (status === "Limited") return t("parkLimited");
+    if (status === "Full") return t("parkFull");
+    return status;
+  }
+
+  function translateRiverStatus(status) {
+    if (status === "Safe") return t("riverSafe");
+    if (status === "Warning") return t("riverWarning");
+    if (status === "Danger") return t("riverDanger");
+    return status;
+  }
+
+  function translateLostFoundStatus(status) {
+    if (status === "Found") return t("lfFound");
+    if (status === "Missing") return t("lfMissing");
+    return status;
   }
 
   function matchesSearch(fields) {
@@ -222,7 +292,7 @@
           : "";
         return `
           <div class="alert-item">
-            <span><strong>${escapeHtml(rz.name)}</strong> — ${escapeHtml(rz.crowd_percentage)}% full (${Number(rz.current_crowd).toLocaleString()} / ${Number(rz.max_capacity).toLocaleString()})</span>
+            <span><strong>${escapeHtml(rz.name)}</strong> — ${escapeHtml(rz.crowd_percentage)}% ${escapeHtml(t("fullLabel"))} (${Number(rz.current_crowd).toLocaleString()} / ${Number(rz.max_capacity).toLocaleString()})</span>
             ${altHtml}
           </div>`;
       })
@@ -261,7 +331,7 @@
         ? "status-yellow"
         : "status-green";
     badgeEl.className = `status-pill ${pillClass}`;
-    badgeEl.textContent = latest.alert_level;
+    badgeEl.textContent = translateRiverStatus(latest.alert_level);
   }
 
   function renderSummary() {
@@ -300,7 +370,7 @@
             <div class="card-top">
               <div>
                 <h3 class="card-title">${escapeHtml(z.name)}</h3>
-                <div class="card-meta">${escapeHtml(z.category)}</div>
+                <div class="card-meta">${escapeHtml(translateCategory(z.category))}</div>
               </div>
               <span class="status-pill status-${cls}">${escapeHtml(getStatusLabel(z.status))}</span>
             </div>
@@ -347,9 +417,9 @@
             <div class="card-top">
               <div>
                 <h3 class="card-title">${escapeHtml(pt.name)}</h3>
-                <div class="card-meta">${escapeHtml(pt.type)}</div>
+                <div class="card-meta">${escapeHtml(translateSanitationType(pt.type))}</div>
               </div>
-              <span class="status-pill ${pillClass}">${escapeHtml(pt.status)}</span>
+              <span class="status-pill ${pillClass}">${escapeHtml(translateSanitationStatus(pt.status))}</span>
             </div>
             <button type="button" class="card-link-btn" data-focus-lat="${pt.lat}" data-focus-lng="${pt.lng}">
               ${escapeHtml(t("viewOnMap"))}
@@ -390,7 +460,7 @@
                 <h3 class="card-title">${escapeHtml(slot.name)}</h3>
                 <div class="card-meta">${Number(slot.available_slots)} / ${Number(slot.total_capacity)} ${escapeHtml(t("slotsAvailable"))}</div>
               </div>
-              <span class="status-pill ${pillClass}">${escapeHtml(slot.status)}</span>
+              <span class="status-pill ${pillClass}">${escapeHtml(translateParkingStatus(slot.status))}</span>
             </div>
             <div class="progress-track" aria-hidden="true">
               <div class="progress-fill ${pillClass.replace("status-", "")}" style="width:${pct}%"></div>
@@ -412,22 +482,22 @@
     );
 
     if (!filtered.length) {
-      container.innerHTML = `<div class="card empty-state">No active missing-person reports yet.</div>`;
+      container.innerHTML = `<div class="card empty-state">${escapeHtml(t("lfEmpty"))}</div>`;
       return;
     }
 
     container.innerHTML = filtered
       .map((rep) => {
         const pillClass = rep.status === "Found" ? "status-green" : "status-red";
-        const ageText = rep.age !== null && rep.age !== undefined ? `Age ${rep.age} • ` : "";
+        const ageText = rep.age !== null && rep.age !== undefined ? `${t("lfAgePrefix")} ${rep.age} • ` : "";
         return `
           <article class="card">
             <div class="card-top">
               <div>
                 <h3 class="card-title">${escapeHtml(rep.person_name)}</h3>
-                <div class="card-meta">${escapeHtml(ageText)}Last seen: ${escapeHtml(rep.last_seen)}</div>
+                <div class="card-meta">${escapeHtml(ageText)}${escapeHtml(t("lfLastSeenPrefix"))} ${escapeHtml(rep.last_seen)}</div>
               </div>
-              <span class="status-pill ${pillClass}">${escapeHtml(rep.status)}</span>
+              <span class="status-pill ${pillClass}">${escapeHtml(translateLostFoundStatus(rep.status))}</span>
             </div>
             ${rep.description ? `<p class="card-meta">${escapeHtml(rep.description)}</p>` : ""}
           </article>`;
@@ -574,15 +644,26 @@
       feedback.textContent =
         err.message || "Offline or server unavailable. Please retry when online.";
     } finally {
-      submitBtn.disabled = !navigator.onLine || state.usingCachedData;
+      submitBtn.disabled = state.usingCachedData;
     }
   }
 
   function registerServiceWorker() {
     if ("serviceWorker" in navigator) {
+      let refreshingForNewSw = false;
+      navigator.serviceWorker.addEventListener("controllerchange", () => {
+        if (!refreshingForNewSw) {
+          refreshingForNewSw = true;
+          syncAllData();
+        }
+      });
+
       window.addEventListener("load", () => {
         navigator.serviceWorker
           .register("/sw.js", { scope: "/" })
+          .then((reg) => {
+            reg.update().catch(() => {});
+          })
           .catch((err) => console.warn("[PWA] Service Worker registration failed:", err));
       });
     }
@@ -615,7 +696,7 @@
     const langSelect = document.getElementById("lang-select");
     langSelect.addEventListener("change", () => {
       window.SimhasthaI18n.setLanguage(langSelect.value);
-      updateConnectionUI(navigator.onLine, state.usingCachedData);
+      updateConnectionUI(!state.usingCachedData);
       renderAll();
     });
 
@@ -669,8 +750,8 @@
     // Online / offline lifecycle events
     window.addEventListener("online", () => syncAllData());
     window.addEventListener("offline", () => {
-      state.usingCachedData = true;
-      updateConnectionUI(false, true);
+      // Confirm with backend probe instead of trusting flaky browser flag alone.
+      syncAllData();
     });
   }
 
@@ -687,11 +768,9 @@
     await loadCachedInitialState();
     await syncAllData();
 
-    // Auto-refresh every 15 seconds when online.
+    // Auto-refresh every 15 seconds unconditionally so localhost/VPN recovery works.
     state.pollTimer = window.setInterval(() => {
-      if (navigator.onLine) {
-        syncAllData();
-      }
+      syncAllData();
     }, POLL_INTERVAL_MS);
   }
 

@@ -2,17 +2,19 @@
  * Service Worker for Ujjain Simhastha 2028 Pilgrim Offline PWA.
  *
  * Caching strategy:
- *  - App shell (HTML, CSS, JS, bundled Leaflet, manifest, logo): Cache-First
- *    with background version cleanup on activate.
- *  - API GET requests (/api/*): Network-First with cache fallback so live
- *    crowd data stays fresh when online and degrades gracefully when offline
- *    (complemented by IndexedDB snapshots in js/db.js).
- *  - OpenStreetMap tiles: Stale-While-Revalidate into a bounded tile cache
- *    so previously viewed map areas remain available offline.
+ *  - /api/health, /api/auth/*, /api/admin/*, non-GET, and Authorization-bearing
+ *    requests: STRICTLY network-only (never cached, never tagged as SW fallback).
+ *  - Public GET /api/* requests: STRICT network-first with `cache: 'no-store'`.
+ *    Only genuine HTTP 200 live network responses are saved into API_CACHE.
+ *    Cached responses are served ONLY if the network fetch rejects, tagged with
+ *    `X-From-SW-Cache: 1` so the UI accurately switches to Offline (Cached Data).
+ *  - App shell (HTML, CSS, JS, all 23-language locale packs, bundled Leaflet,
+ *    manifest, logo): Cache-First with automatic cleanup of old cache versions.
+ *  - OpenStreetMap tiles: Stale-While-Revalidate into a bounded tile cache.
  */
 
-const SHELL_CACHE = "simhastha-2028-shell-v3";
-const API_CACHE = "simhastha-2028-api-v1";
+const SHELL_CACHE = "simhastha-2028-shell-v4";
+const API_CACHE = "simhastha-2028-api-v2";
 const TILE_CACHE = "simhastha-2028-tiles-v1";
 const MAX_CACHED_TILES = 160;
 
@@ -24,6 +26,10 @@ const APP_SHELL_ASSETS = [
   "/css/admin.css",
   "/js/db.js",
   "/js/i18n.js",
+  "/js/locales/indo-aryan-1.js",
+  "/js/locales/dravidian.js",
+  "/js/locales/indo-aryan-2.js",
+  "/js/locales/rtl-and-other.js",
   "/js/map.js",
   "/js/app.js",
   "/js/admin.js",
@@ -37,32 +43,36 @@ const APP_SHELL_ASSETS = [
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
-    caches.open(SHELL_CACHE).then((cache) =>
-      // Use allSettled so one missing optional asset never breaks SW install.
-      Promise.allSettled(
-        APP_SHELL_ASSETS.map((url) =>
-          cache.add(url).catch((err) => {
-            console.warn("[SW] Failed to precache:", url, err);
-          })
+    caches
+      .open(SHELL_CACHE)
+      .then((cache) =>
+        // Use allSettled so one missing optional asset never breaks SW install.
+        Promise.allSettled(
+          APP_SHELL_ASSETS.map((url) =>
+            cache.add(url).catch((err) => {
+              console.warn("[SW] Failed to precache:", url, err);
+            })
+          )
         )
       )
-    )
+      .then(() => self.skipWaiting())
   );
-  self.skipWaiting();
 });
 
 self.addEventListener("activate", (event) => {
   const validCaches = new Set([SHELL_CACHE, API_CACHE, TILE_CACHE]);
   event.waitUntil(
-    caches.keys().then((keys) =>
-      Promise.all(
-        keys
-          .filter((key) => !validCaches.has(key))
-          .map((key) => caches.delete(key))
+    caches
+      .keys()
+      .then((keys) =>
+        Promise.all(
+          keys
+            .filter((key) => !validCaches.has(key))
+            .map((key) => caches.delete(key))
+        )
       )
-    )
+      .then(() => self.clients.claim())
   );
-  self.clients.claim();
 });
 
 self.addEventListener("fetch", (event) => {
@@ -87,15 +97,16 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // Never cache authentication or admin-scoped API endpoints.
+  // Strictly network-only: health probe, auth endpoints, and admin routes.
   if (
+    url.pathname === "/api/health" ||
     url.pathname.startsWith("/api/auth/") ||
     url.pathname.startsWith("/api/admin/")
   ) {
     return;
   }
 
-  // 2. Public API GET calls: Network-First, falling back to last cached response.
+  // 2. Public API GET calls: strict Network-First with cache fallback on error.
   if (url.pathname.startsWith("/api/")) {
     event.respondWith(handleApiRequest(request));
     return;
@@ -108,16 +119,27 @@ self.addEventListener("fetch", (event) => {
 async function handleApiRequest(request) {
   const cache = await caches.open(API_CACHE);
   try {
-    const response = await fetch(request);
-    if (response.ok) {
-      cache.put(request, response.clone());
+    // Force a fresh network request bypassing the browser HTTP cache.
+    const freshRequest = new Request(request.url, {
+      method: "GET",
+      headers: request.headers,
+      cache: "no-store",
+    });
+    const response = await fetch(freshRequest);
+
+    // Only cache genuine live HTTP 200 responses that are not SW fallbacks.
+    if (
+      response.status === 200 &&
+      !response.redirected &&
+      response.headers.get("X-From-SW-Cache") !== "1"
+    ) {
+      await cache.put(request, response.clone());
     }
     return response;
   } catch (_err) {
     const cached = await cache.match(request);
     if (cached) {
-      // Tag cached fallback responses so app.js knows to display Offline Mode
-      // even when navigator.onLine is still true (e.g., server unreachable).
+      // Tag cached fallback responses so app.js knows to display Offline Mode.
       const headers = new Headers(cached.headers);
       headers.set("X-From-SW-Cache", "1");
       const body = await cached.arrayBuffer();
@@ -131,7 +153,10 @@ async function handleApiRequest(request) {
       JSON.stringify({ error: "Offline and no cached data available." }),
       {
         status: 503,
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          "X-From-SW-Cache": "1",
+        },
       }
     );
   }
@@ -144,9 +169,9 @@ async function handleShellRequest(request) {
   }
   try {
     const response = await fetch(request);
-    if (response.ok) {
+    if (response.status === 200 && !response.redirected) {
       const cache = await caches.open(SHELL_CACHE);
-      cache.put(request, response.clone());
+      await cache.put(request, response.clone());
     }
     return response;
   } catch (_err) {
@@ -168,7 +193,7 @@ async function handleTileRequest(request) {
   const cached = await cache.match(request);
   const networkFetch = fetch(request)
     .then(async (response) => {
-      if (response.ok) {
+      if (response.status === 200) {
         await cache.put(request, response.clone());
         trimCache(TILE_CACHE, MAX_CACHED_TILES);
       }
@@ -183,7 +208,7 @@ async function handleTileRequest(request) {
   if (fresh) {
     return fresh;
   }
-  // Return an empty transparent 256x256 fallback error so Leaflet shows our grid.
+  // Empty error lets Leaflet keep displaying the offline grid & river layer.
   return new Response("", { status: 504 });
 }
 

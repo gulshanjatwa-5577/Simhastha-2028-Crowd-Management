@@ -31,12 +31,9 @@
       </div>
 
       <div class="header-controls">
-        <label for="lang-select" class="sr-only">Language</label>
-        <select id="lang-select" class="lang-select" aria-label="Select Language">
-          <option value="en">EN</option>
-          <option value="hi">हिन्दी</option>
-          <option value="mr">मराठी</option>
-          <option value="gu">ગુજરાતી</option>
+        <label for="lang-select" class="sr-only" data-i18n="selectLanguageLabel">Select Language</label>
+        <select id="lang-select" class="lang-select" data-i18n-aria="selectLanguageLabel" aria-label="Select Language">
+          <option value="en">English</option>
         </select>
       </div>
     </div>
@@ -46,7 +43,7 @@
       <div class="sync-bar-inner">
         <span id="connection-badge" class="connection-badge online">
           <span class="dot"></span>
-          <span id="connection-text" data-i18n="online">Online</span>
+          <span id="connection-text" data-i18n="online">Online (Live)</span>
         </span>
         <span class="sync-meta">
           <span data-i18n="lastSynced">Last synced</span>:
@@ -74,9 +71,10 @@
       <button type="button" id="search-clear" class="search-clear hidden" aria-label="Clear search">&times;</button>
     </div>
 
-    <!-- Offline Mode Banner (visible when offline or using IndexedDB fallback) -->
+    <!-- Offline Mode Banner (visible when backend is unreachable or showing cached data) -->
     <div id="offline-banner" class="info-banner hidden" role="status">
-      <strong>Offline Fallback Active:</strong> Showing the latest saved data from device storage (IndexedDB).
+      <strong data-i18n="offlineBannerStrong">Offline Mode Active:</strong>
+      <span data-i18n="offlineBannerBody">Showing the latest saved data from device storage.</span>
     </div>
 
     <!-- Live High-Crowd Alert Banner (Red zones + safer Green alternatives) -->
@@ -100,12 +98,12 @@
           <span class="river-icon" aria-hidden="true">〰</span>
           <div>
             <div class="river-label" data-i18n="riverSafety">Shipra River Safety</div>
-            <div id="river-note" class="river-note">Loading river safety status...</div>
+            <div id="river-note" class="river-note" data-i18n="riverLoading">Loading river safety status...</div>
           </div>
         </div>
         <div class="river-stats">
           <span id="river-level" class="river-level">-- m</span>
-          <span id="river-badge" class="status-pill status-green">Safe</span>
+          <span id="river-badge" class="status-pill status-green" data-i18n="riverSafe">Safe</span>
         </div>
       </div>
 
@@ -135,7 +133,7 @@
         <span class="section-note" data-i18n="autoRefreshNote">Auto-refreshes every 15s when online</span>
       </div>
       <div id="zones-list" class="cards-grid">
-        <div class="card skeleton-card">Loading Ujjain ghats...</div>
+        <div class="card skeleton-card" data-i18n="loadingGhats">Loading Ujjain ghats...</div>
       </div>
     </section>
 
@@ -153,15 +151,15 @@
       </div>
 
       <div class="card map-card">
-        <div id="ujjain-map" class="ujjain-map" aria-label="Interactive Ujjain Map"></div>
+        <div id="ujjain-map" class="ujjain-map" dir="ltr" aria-label="Interactive Ujjain Map"></div>
         <div class="map-legend">
-          <span><i class="legend-dot green"></i> Safe (&lt;70%)</span>
-          <span><i class="legend-dot yellow"></i> Moderate (70–90%)</span>
-          <span><i class="legend-dot red"></i> Crowded (&gt;90%)</span>
-          <span><i class="legend-pin water">W</i> Water</span>
-          <span><i class="legend-pin toilet">T</i> Toilet</span>
-          <span><i class="legend-pin medical">M</i> Medical</span>
-          <span><i class="legend-pin parking">P</i> Parking</span>
+          <span><i class="legend-dot green"></i> <span data-i18n="legendSafe">Safe (&lt;70%)</span></span>
+          <span><i class="legend-dot yellow"></i> <span data-i18n="legendModerate">Moderate (70–90%)</span></span>
+          <span><i class="legend-dot red"></i> <span data-i18n="legendCrowded">Crowded (&gt;90%)</span></span>
+          <span><i class="legend-pin water">W</i> <span data-i18n="legendWater">Water</span></span>
+          <span><i class="legend-pin toilet">T</i> <span data-i18n="legendToilet">Toilet</span></span>
+          <span><i class="legend-pin medical">M</i> <span data-i18n="legendMedical">Medical</span></span>
+          <span><i class="legend-pin parking">P</i> <span data-i18n="legendParking">Parking</span></span>
         </div>
       </div>
 
@@ -200,23 +198,23 @@
         <a href="tel:112" class="helpline-card urgent">
           <div>
             <strong>112</strong>
-            <span>National Emergency Response (Police / Fire / Rescue)</span>
+            <span data-i18n="helpline112Desc">National Emergency Response (Police / Fire / Rescue)</span>
           </div>
-          <span class="call-tag">Call</span>
+          <span class="call-tag" data-i18n="sosCall">Call</span>
         </a>
         <a href="tel:108" class="helpline-card">
           <div>
             <strong>108</strong>
-            <span>Ambulance &amp; Medical Emergency</span>
+            <span data-i18n="helpline108Desc">Ambulance &amp; Medical Emergency</span>
           </div>
-          <span class="call-tag">Call</span>
+          <span class="call-tag" data-i18n="sosCall">Call</span>
         </a>
         <a href="tel:+917340000100" class="helpline-card">
           <div>
             <strong>+91-734-000-0100 <em class="demo-tag" data-i18n="sosDemoBadge">Demo Placeholder</em></strong>
-            <span>Simhastha Mela Control Room (Replace with official number)</span>
+            <span data-i18n="helplineMelaDesc">Simhastha Mela Control Room (Replace with official number)</span>
           </div>
-          <span class="call-tag">Call</span>
+          <span class="call-tag" data-i18n="sosCall">Call</span>
         </a>
       </div>
     </section>
@@ -232,10 +230,10 @@
         <div class="section-head compact">
           <h3 data-i18n="sanitationTitle">Sanitation, Water &amp; Medical Points</h3>
           <div class="inline-filters">
-            <button type="button" class="mini-chip active" data-san-filter="all">All</button>
-            <button type="button" class="mini-chip" data-san-filter="Toilet">Toilet</button>
-            <button type="button" class="mini-chip" data-san-filter="Water">Water</button>
-            <button type="button" class="mini-chip" data-san-filter="Medical">Medical</button>
+            <button type="button" class="mini-chip active" data-san-filter="all" data-i18n="filterAll">All</button>
+            <button type="button" class="mini-chip" data-san-filter="Toilet" data-i18n="typeToilet">Toilet</button>
+            <button type="button" class="mini-chip" data-san-filter="Water" data-i18n="typeWater">Water</button>
+            <button type="button" class="mini-chip" data-san-filter="Medical" data-i18n="typeMedical">Medical</button>
           </div>
         </div>
         <div id="sanitation-list" class="cards-grid"></div>
@@ -333,10 +331,14 @@
     </a>
   </nav>
 
-  <!-- Scripts (deferred in dependency order) -->
+  <!-- Scripts (deferred in dependency order; all 23 locales bundled locally) -->
   <script src="/vendor/leaflet/leaflet.js"></script>
   <script src="/js/db.js"></script>
   <script src="/js/i18n.js"></script>
+  <script src="/js/locales/indo-aryan-1.js"></script>
+  <script src="/js/locales/dravidian.js"></script>
+  <script src="/js/locales/indo-aryan-2.js"></script>
+  <script src="/js/locales/rtl-and-other.js"></script>
   <script src="/js/map.js"></script>
   <script src="/js/app.js"></script>
 </body>

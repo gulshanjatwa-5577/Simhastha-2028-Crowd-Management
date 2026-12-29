@@ -42,7 +42,11 @@ body {
   margin: 0;
   padding: 0;
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans",
-    "Noto Sans Devanagari", "Noto Sans Gujarati", sans-serif;
+    "Noto Sans Devanagari", "Noto Sans Bengali", "Noto Sans Gujarati",
+    "Noto Sans Gurmukhi", "Noto Sans Oriya", "Noto Sans Telugu",
+    "Noto Sans Tamil", "Noto Sans Kannada", "Noto Sans Malayalam",
+    "Noto Sans Ol Chiki", "Noto Sans Meetei Mayek",
+    "Noto Naskh Arabic", "Noto Nastaliq Urdu", sans-serif;
   background: var(--bg);
   color: var(--text);
   line-height: 1.5;
@@ -133,10 +137,12 @@ body {
   color: #FFFFFF;
   border: 1px solid rgba(212, 160, 23, 0.65);
   border-radius: 8px;
-  padding: 6px 10px;
-  font-size: 0.82rem;
+  padding: 6px 8px;
+  font-size: 0.78rem;
   font-weight: 700;
   cursor: pointer;
+  max-width: 195px;
+  text-overflow: ellipsis;
 }
 
 .lang-select option {
@@ -1094,6 +1100,60 @@ body {
   color: var(--navy);
 }
 
+/* ---------- RTL Support (Urdu, Kashmiri, Sindhi) ---------- */
+
+html[dir="rtl"] .search-input {
+  padding: 12px 14px 12px 38px;
+}
+
+html[dir="rtl"] .search-clear {
+  right: auto;
+  left: 8px;
+}
+
+html[dir="rtl"] .info-banner,
+html[dir="rtl"] .alert-banner,
+html[dir="rtl"] .river-strip,
+html[dir="rtl"] .map-notice,
+html[dir="rtl"] .helpline-card.urgent {
+  border-left: 1px solid var(--border);
+  border-right: 5px solid var(--gold);
+}
+
+html[dir="rtl"] .alert-banner,
+html[dir="rtl"] .helpline-card.urgent {
+  border-right-color: var(--red);
+}
+
+html[dir="rtl"] .river-strip.safe {
+  border-right-color: var(--green);
+}
+
+html[dir="rtl"] .river-strip.warning {
+  border-right-color: #D97706;
+}
+
+html[dir="rtl"] .river-strip.danger {
+  border-right-color: var(--red);
+}
+
+html[dir="rtl"] .legend-dot,
+html[dir="rtl"] .legend-pin {
+  margin-right: 0;
+  margin-left: 4px;
+}
+
+html[dir="rtl"] .demo-tag {
+  margin-left: 0;
+  margin-right: 4px;
+}
+
+/* Keep Leaflet map controls and tiles strictly LTR in RTL languages */
+.ujjain-map {
+  direction: ltr;
+  text-align: left;
+}
+
 /* ---------- Responsive Tweaks ---------- */
 
 @media (max-width: 560px) {
@@ -1107,5 +1167,11 @@ body {
 
   .ujjain-map {
     height: 360px;
+  }
+
+  .lang-select {
+    max-width: 132px;
+    font-size: 0.72rem;
+    padding: 5px 6px;
   }
 }
