@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Admin Command Center — Ujjain Simhastha 2028</title>
-  <meta name="theme-color" content="#0A2540" />
+  <meta name="theme-color" content="#14243E" />
   <link rel="icon" type="image/png" href="/assets/Simhastha%20logo.png" />
   <link rel="stylesheet" href="/vendor/leaflet/leaflet.css" />
   <link rel="stylesheet" href="/css/admin.css" />
@@ -14,11 +14,13 @@
   <header class="admin-header">
     <div class="admin-header-inner">
       <div class="brand">
-        <img
-          src="/assets/Simhastha%20logo.png"
-          alt="Ujjain Simhastha 2028 Logo"
-          class="brand-logo"
-        />
+        <div class="logo-halo">
+          <img
+            src="/assets/Simhastha%20logo.png"
+            alt="Ujjain Simhastha 2028 Logo"
+            class="brand-logo"
+          />
+        </div>
         <div>
           <span class="brand-kicker">COMMAND &amp; CONTROL CENTER</span>
           <h1 class="brand-title">Ujjain Simhastha 2028 — Admin Portal</h1>
@@ -40,8 +42,20 @@
   <main id="login-view" class="login-wrap">
     <section class="login-card">
       <div class="login-banner">
-        <img src="/assets/Simhastha%20logo.png" alt="Simhastha Logo" class="login-logo" />
+        <svg class="login-mandala" viewBox="0 0 200 200" fill="none" stroke="rgba(232,197,110,0.22)" stroke-width="1" aria-hidden="true">
+          <circle cx="100" cy="100" r="88"/>
+          <circle cx="100" cy="100" r="64"/>
+          <path d="M100 12 L118 82 L188 100 L118 118 L100 188 L82 118 L12 100 L82 82 Z"/>
+          <path d="M38 38 L100 72 L162 38 L128 100 L162 162 L100 128 L38 162 L72 100 Z"/>
+        </svg>
+        <div class="login-logo-halo">
+          <img src="/assets/Simhastha%20logo.png" alt="Simhastha Logo" class="login-logo" />
+        </div>
+        <span class="login-kicker">UJJAIN SIMHASTHA 2028</span>
         <h2>Authorized Operator Login</h2>
+        <div class="ornament-divider center" aria-hidden="true">
+          <span></span><i></i><span></span>
+        </div>
         <p>Sign in with your Admin credentials to manage live crowd thresholds, Shipra river alerts, facilities, and volunteer deployments.</p>
       </div>
 
@@ -167,7 +181,7 @@
             <button type="button" class="filter-chip" data-map-filter="parking">Parking</button>
           </div>
         </div>
-        <div id="admin-map" class="admin-map"></div>
+        <div id="admin-map" class="admin-map" dir="ltr"></div>
       </section>
 
       <section id="sec-river" class="panel">

@@ -13,7 +13,7 @@
  *  - OpenStreetMap tiles: Stale-While-Revalidate into a bounded tile cache.
  */
 
-const SHELL_CACHE = "simhastha-2028-shell-v4";
+const SHELL_CACHE = "simhastha-2028-shell-v5";
 const API_CACHE = "simhastha-2028-api-v2";
 const TILE_CACHE = "simhastha-2028-tiles-v1";
 const MAX_CACHED_TILES = 160;
