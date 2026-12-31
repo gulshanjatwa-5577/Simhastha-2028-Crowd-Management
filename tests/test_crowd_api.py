@@ -165,7 +165,7 @@ def test_static_and_pwa_smoke_routes(client):
     assert sw.headers.get("Service-Worker-Allowed") == "/"
     assert "no-cache" in sw.headers.get("Cache-Control", "")
     sw_text = sw.get_data(as_text=True)
-    assert "simhastha-2028-shell-v4" in sw_text
+    assert "simhastha-2028-shell-v5" in sw_text
     assert "simhastha-2028-api-v2" in sw_text
     assert 'url.pathname === "/api/health"' in sw_text
     assert 'cache: "no-store"' in sw_text

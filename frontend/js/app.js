@@ -692,6 +692,19 @@
       btn.addEventListener("click", () => switchTab(btn.getAttribute("data-tab")));
     });
 
+    // Hero quick-action pills
+    document.querySelectorAll("[data-quick-tab]").forEach((btn) => {
+      btn.addEventListener("click", () => switchTab(btn.getAttribute("data-quick-tab")));
+    });
+    document.querySelectorAll("[data-quick-scroll]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const target = document.getElementById(btn.getAttribute("data-quick-scroll"));
+        if (target) {
+          target.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+      });
+    });
+
     // Language selector
     const langSelect = document.getElementById("lang-select");
     langSelect.addEventListener("change", () => {

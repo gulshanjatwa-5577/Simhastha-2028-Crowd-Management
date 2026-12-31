@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Ujjain Simhastha 2028 — Crowd Safety &amp; Offline PWA</title>
   <meta name="description" content="Mobile-first offline-capable crowd safety, Shipra river alerts, Ujjain ghat map, sanitation points, and emergency SOS app for Simhastha 2028." />
-  <meta name="theme-color" content="#0A2540" />
+  <meta name="theme-color" content="#14243E" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <link rel="manifest" href="/manifest.json" />
@@ -15,15 +15,17 @@
   <link rel="stylesheet" href="/css/style.css" />
 </head>
 <body>
-  <!-- Sticky Top App Header -->
+  <!-- Sticky Frosted Top App Header -->
   <header class="app-header">
     <div class="header-inner">
       <div class="brand">
-        <img
-          src="/assets/Simhastha%20logo.png"
-          alt="Ujjain Simhastha 2028 Logo"
-          class="brand-logo"
-        />
+        <div class="logo-halo">
+          <img
+            src="/assets/Simhastha%20logo.png"
+            alt="Ujjain Simhastha 2028 Logo"
+            class="brand-logo"
+          />
+        </div>
         <div class="brand-text">
           <span class="brand-title" data-i18n="appTitle">Ujjain Simhastha 2028</span>
           <span class="brand-subtitle" data-i18n="appSubtitle">Crowd Management &amp; Offline Pilgrim Safety System</span>
@@ -32,34 +34,52 @@
 
       <div class="header-controls">
         <label for="lang-select" class="sr-only" data-i18n="selectLanguageLabel">Select Language</label>
-        <select id="lang-select" class="lang-select" data-i18n-aria="selectLanguageLabel" aria-label="Select Language">
-          <option value="en">English</option>
-        </select>
+        <div class="lang-pill-wrap">
+          <svg class="lang-globe-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <circle cx="12" cy="12" r="9"/>
+            <path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>
+          </svg>
+          <select id="lang-select" class="lang-select" data-i18n-aria="selectLanguageLabel" aria-label="Select Language">
+            <option value="en">English</option>
+          </select>
+        </div>
       </div>
     </div>
 
-    <!-- Connectivity & Sync Strip -->
+    <!-- Sleek Connectivity & Sync Strip -->
     <div class="sync-bar">
       <div class="sync-bar-inner">
         <span id="connection-badge" class="connection-badge online">
           <span class="dot"></span>
           <span id="connection-text" data-i18n="online">Online (Live)</span>
         </span>
+
         <span class="sync-meta">
           <span data-i18n="lastSynced">Last synced</span>:
           <strong id="last-synced-text" data-i18n="neverSynced">Not synced yet</strong>
         </span>
+
         <div class="sync-actions">
           <button type="button" id="install-btn" class="chip-btn gold-chip hidden" data-i18n="installApp">Install App</button>
-          <button type="button" id="refresh-btn" class="chip-btn" data-i18n="refreshNow">Refresh</button>
+          <button type="button" id="refresh-btn" class="chip-btn icon-chip" data-i18n-aria="refreshNow" aria-label="Refresh">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M21 12a9 9 0 1 1-2.64-6.36"/>
+              <path d="M21 3v6h-6"/>
+            </svg>
+            <span data-i18n="refreshNow">Refresh</span>
+          </button>
         </div>
       </div>
     </div>
   </header>
 
   <main class="app-main">
-    <!-- Persistent Search Bar (Filters Zones, Sanitation, Parking) -->
+    <!-- Elevated Pill Search Bar -->
     <div class="search-wrap">
+      <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <circle cx="11" cy="11" r="7"/>
+        <path d="M20 20l-3.5-3.5"/>
+      </svg>
       <input
         type="search"
         id="global-search"
@@ -73,29 +93,63 @@
 
     <!-- Offline Mode Banner (visible when backend is unreachable or showing cached data) -->
     <div id="offline-banner" class="info-banner hidden" role="status">
-      <strong data-i18n="offlineBannerStrong">Offline Mode Active:</strong>
-      <span data-i18n="offlineBannerBody">Showing the latest saved data from device storage.</span>
+      <svg class="banner-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <path d="M12 9v4M12 17h.01"/>
+        <circle cx="12" cy="12" r="9"/>
+      </svg>
+      <div>
+        <strong data-i18n="offlineBannerStrong">Offline Mode Active:</strong>
+        <span data-i18n="offlineBannerBody">Showing the latest saved data from device storage.</span>
+      </div>
     </div>
 
-    <!-- Live High-Crowd Alert Banner (Red zones + safer Green alternatives) -->
+    <!-- Dignified Live High-Crowd Alert Banner (Red zones + safer Green alternatives) -->
     <section id="crowd-alert-banner" class="alert-banner hidden" aria-live="polite"></section>
 
     <!-- ============ TAB 1: HOME ============ -->
     <section id="tab-home" class="tab-panel active" aria-label="Home">
-      <!-- Spiritual Saffron/Navy/Gold CSS Hero Header -->
+      <!-- Serene Evening-Ghat Dusk Hero with Inline Ujjain Temple Silhouette -->
       <div class="hero-card">
-        <div class="hero-pattern" aria-hidden="true"></div>
+        <div class="hero-aura" aria-hidden="true"></div>
+        <svg class="hero-silhouette" viewBox="0 0 800 180" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+          <!-- Distant soft domes & shikhara spires -->
+          <path fill="rgba(15, 29, 52, 0.34)" d="M0 180 L0 138 L48 138 L56 122 L64 138 L108 138 L108 126 L122 108 L136 126 L136 138 L220 138 L220 132 L240 132 L246 112 L254 90 L262 112 L268 132 L292 132 L292 138 L480 138 L500 120 L516 120 L525 88 L532 62 L538 36 L544 62 L551 88 L560 120 L576 120 L588 106 L598 92 L608 106 L618 120 L656 120 L664 102 L674 120 L712 120 L720 138 L800 138 L800 180 Z"/>
+          <!-- Flagpole atop main shikhara -->
+          <path stroke="rgba(235, 198, 114, 0.45)" stroke-width="1.6" d="M538 36 L538 18"/>
+          <path fill="rgba(217, 98, 24, 0.6)" d="M538 18 L556 24 L538 30 Z"/>
+          <!-- Layered Shipra Ghat steps & gentle river shimmer -->
+          <rect x="0" y="148" width="800" height="4" fill="rgba(194, 149, 52, 0.16)"/>
+          <rect x="0" y="156" width="800" height="3" fill="rgba(255, 245, 224, 0.08)"/>
+          <path stroke="rgba(235, 198, 114, 0.24)" stroke-width="1.4" fill="none" d="M0 168 Q 100 162, 200 168 T 400 168 T 600 168 T 800 168"/>
+        </svg>
+
         <div class="hero-content">
           <span class="hero-kicker" data-i18n="govtTag">PILGRIM SAFETY PORTAL • SHIPRA GHAT NETWORK</span>
           <h1 data-i18n="heroTitle">Safe Snan, Smooth Darshan</h1>
+          <div class="ornament-divider" aria-hidden="true">
+            <span></span><i></i><span></span>
+          </div>
           <p data-i18n="heroDesc">Live ghat crowd alerts, offline-ready Ujjain map, sanitation points, and instant SOS support.</p>
+
+          <!-- Compact Glass Quick-Action Pills (reuse existing i18n keys) -->
+          <div class="quick-pills" role="group" aria-label="Quick Actions">
+            <button type="button" class="quick-pill" data-quick-scroll="zones-list" data-i18n="filterZones">Ghats &amp; Temples</button>
+            <button type="button" class="quick-pill" data-quick-tab="map" data-i18n="navMap">Map</button>
+            <button type="button" class="quick-pill quick-sos" data-quick-tab="sos" data-i18n="navSos">SOS</button>
+            <button type="button" class="quick-pill" data-quick-tab="services" data-i18n="navServices">Services</button>
+          </div>
         </div>
       </div>
 
-      <!-- Shipra River Safety Alert Strip -->
+      <!-- Calm Shipra River Safety Card -->
       <div id="river-alert-strip" class="river-strip safe">
         <div class="river-strip-main">
-          <span class="river-icon" aria-hidden="true">〰</span>
+          <div class="river-crest" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M2 10c2.5-2.5 5.5-2.5 8 0s5.5 2.5 8 0 2.5-1.5 4-1"/>
+              <path d="M2 15c2.5-2.5 5.5-2.5 8 0s5.5 2.5 8 0 2.5-1.5 4-1"/>
+            </svg>
+          </div>
           <div>
             <div class="river-label" data-i18n="riverSafety">Shipra River Safety</div>
             <div id="river-note" class="river-note" data-i18n="riverLoading">Loading river safety status...</div>
@@ -107,7 +161,7 @@
         </div>
       </div>
 
-      <!-- Crowd Summary KPI Row -->
+      <!-- Unified Crowd Summary KPI Strip -->
       <div id="summary-grid" class="summary-grid">
         <div class="summary-tile navy">
           <span class="summary-val" id="sum-total-crowd">--</span>
@@ -176,10 +230,13 @@
           Tap the button below to read your GPS location and prepare an offline SMS emergency alert.
         </p>
 
-        <button type="button" id="sos-trigger-btn" class="sos-big-btn">
-          <span class="sos-ring" aria-hidden="true"></span>
-          <span data-i18n="sosButton">SEND SOS</span>
-        </button>
+        <div class="sos-orb-wrap">
+          <button type="button" id="sos-trigger-btn" class="sos-big-btn">
+            <span class="sos-ring" aria-hidden="true"></span>
+            <span class="sos-ring delay" aria-hidden="true"></span>
+            <span data-i18n="sosButton">SEND SOS</span>
+          </button>
+        </div>
 
         <div id="sos-status" class="sos-status" aria-live="polite"></div>
 
@@ -196,23 +253,38 @@
 
       <div class="helpline-grid">
         <a href="tel:112" class="helpline-card urgent">
-          <div>
-            <strong>112</strong>
-            <span data-i18n="helpline112Desc">National Emergency Response (Police / Fire / Rescue)</span>
+          <div class="helpline-left">
+            <span class="phone-icon urgent" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.2a2 2 0 0 1 2.1-.5c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg>
+            </span>
+            <div>
+              <strong>112</strong>
+              <span data-i18n="helpline112Desc">National Emergency Response (Police / Fire / Rescue)</span>
+            </div>
           </div>
           <span class="call-tag" data-i18n="sosCall">Call</span>
         </a>
         <a href="tel:108" class="helpline-card">
-          <div>
-            <strong>108</strong>
-            <span data-i18n="helpline108Desc">Ambulance &amp; Medical Emergency</span>
+          <div class="helpline-left">
+            <span class="phone-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.2a2 2 0 0 1 2.1-.5c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg>
+            </span>
+            <div>
+              <strong>108</strong>
+              <span data-i18n="helpline108Desc">Ambulance &amp; Medical Emergency</span>
+            </div>
           </div>
           <span class="call-tag" data-i18n="sosCall">Call</span>
         </a>
         <a href="tel:+917340000100" class="helpline-card">
-          <div>
-            <strong>+91-734-000-0100 <em class="demo-tag" data-i18n="sosDemoBadge">Demo Placeholder</em></strong>
-            <span data-i18n="helplineMelaDesc">Simhastha Mela Control Room (Replace with official number)</span>
+          <div class="helpline-left">
+            <span class="phone-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.2a2 2 0 0 1 2.1-.5c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg>
+            </span>
+            <div>
+              <strong>+91-734-000-0100 <em class="demo-tag" data-i18n="sosDemoBadge">Demo Placeholder</em></strong>
+              <span data-i18n="helplineMelaDesc">Simhastha Mela Control Room (Replace with official number)</span>
+            </div>
           </div>
           <span class="call-tag" data-i18n="sosCall">Call</span>
         </a>
@@ -229,7 +301,7 @@
       <div class="subsection">
         <div class="section-head compact">
           <h3 data-i18n="sanitationTitle">Sanitation, Water &amp; Medical Points</h3>
-          <div class="inline-filters">
+          <div class="inline-filters" role="group">
             <button type="button" class="mini-chip active" data-san-filter="all" data-i18n="filterAll">All</button>
             <button type="button" class="mini-chip" data-san-filter="Toilet" data-i18n="typeToilet">Toilet</button>
             <button type="button" class="mini-chip" data-san-filter="Water" data-i18n="typeWater">Water</button>
@@ -295,18 +367,18 @@
     </section>
   </main>
 
-  <!-- Fixed 5-Tab Bottom Navigation Bar -->
+  <!-- Elevated Frosted-Ivory 5-Tab Bottom Navigation Bar -->
   <nav class="bottom-nav" aria-label="Primary navigation">
     <button type="button" class="nav-item active" data-tab="home">
       <span class="nav-icon" aria-hidden="true">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/></svg>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/><path d="M10 20v-5h4v5"/></svg>
       </span>
       <span data-i18n="navHome">Home</span>
     </button>
 
     <button type="button" class="nav-item" data-tab="map">
       <span class="nav-icon" aria-hidden="true">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l-6 3V6l6-3 6 3 6-3v15l-6 3-6-3z"/><path d="M9 3v15M15 6v15"/></svg>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l-6 3V6l6-3 6 3 6-3v15l-6 3-6-3z"/><path d="M9 3v15M15 6v15"/></svg>
       </span>
       <span data-i18n="navMap">Map</span>
     </button>
@@ -318,14 +390,14 @@
 
     <button type="button" class="nav-item" data-tab="services">
       <span class="nav-icon" aria-hidden="true">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8M8 12h8"/></svg>
       </span>
       <span data-i18n="navServices">Services</span>
     </button>
 
     <a href="/admin" class="nav-item">
       <span class="nav-icon" aria-hidden="true">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l7 4v5c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V7l7-4z"/></svg>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 4v5c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V7l7-4z"/><path d="M9.5 12l1.8 1.8 3.2-3.6"/></svg>
       </span>
       <span data-i18n="navAdmin">Admin</span>
     </a>
